@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ExamGuard — Teacher Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Courier New',Consolas,monospace; background:#07090f; color:#c8d6ef; min-height:100vh; }
+
+    .header { padding:13px 28px; border-bottom:1px solid #1a2744; display:flex; align-items:center; gap:12px; background:rgba(7,9,15,0.98); position:sticky; top:0; z-index:100; }
+    .logo { color:#00d4ff; font-size:17px; font-weight:bold; letter-spacing:4px; text-transform:uppercase; }
+    .live-dot { width:8px; height:8px; border-radius:50%; background:#00ff9d; animation:pulse 2s infinite; }
+    .live-lbl { font-size:10px; color:#00ff9d; letter-spacing:2px; }
+
+    .wrap { max-width:1100px; margin:0 auto; padding:28px 20px; }
+
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+    .stat-card { background:rgba(255,255,255,0.03); border:1px solid #1a2744; border-radius:8px; padding:20px; text-align:center; }
+    .stat-num { font-size:38px; font-weight:bold; line-height:1; }
+    .stat-lbl { font-size:10px; color:#4a6080; letter-spacing:2px; text-transform:uppercase; margin-top:6px; }
+
+    .card { background:rgba(255,255,255,0.03); border:1px solid #1a2744; border-radius:8px; padding:22px; margin-bottom:16px; }
+    .card-title { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#4a6080; margin-bottom:16px; }
+
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th { padding:9px 12px; text-align:left; color:#4a6080; font-size:10px; text-transform:uppercase; letter-spacing:1px; border-bottom:1px solid #1a2744; white-space:nowrap; }
+    td { padding:11px 12px; border-bottom:1px solid #0d1628; vertical-align:middle; }
+    tr:hover td { background:rgba(255,255,255,0.015); }
+
+    .tag { display:inline-block; padding:2px 8px; border-radius:3px; font-size:10px; letter-spacing:1px; margin:2px 2px 2px 0; }
+    .HIGH   { background:rgba(255,56,96,0.12);  color:#ff3860; border:1px solid rgba(255,56,96,0.3); }
+    .MEDIUM { background:rgba(255,184,0,0.12);  color:#ffb800; border:1px solid rgba(255,184,0,0.3); }
+    .LOW    { background:rgba(0,212,255,0.12);  color:#00d4ff; border:1px solid rgba(0,212,255,0.3); }
+
+    .bar-wrap { width:70px; height:4px; background:#1a2744; border-radius:2px; display:inline-block; vertical-align:middle; margin-right:8px; }
+    .bar-fill { height:100%; border-radius:2px; transition:width 0.6s; }
+
+    .btn { background:transparent; border:1px solid #00d4ff; color:#00d4ff; padding:7px 14px; cursor:pointer; font-family:inherit; font-size:10px; letter-spacing:2px; text-transform:uppercase; border-radius:4px; }
+    .btn-red { border-color:#ff3860; color:#ff3860; }
+
+    .empty { color:#4a6080; font-size:13px; padding:20px 0; text-align:center; }
+
+    /* Expandable violation panel */
+    .expand-row { display:none; }
+    .expand-row.open { display:table-row; }
+    .expand-panel { background:rgba(0,0,0,0.4); border-top:1px solid #1a2744; padding:18px 20px; }
+    .expand-title { font-size:10px; color:#4a6080; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; }
+
+    .viol-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; }
+    .viol-card { background:rgba(255,255,255,0.02); border:1px solid #1a2744; border-radius:6px; padding:12px 14px; }
+    .viol-card.HIGH   { border-left:3px solid #ff3860; }
+    .viol-card.MEDIUM { border-left:3px solid #ffb800; }
+    .viol-card.LOW    { border-left:3px solid #00d4ff; }
+    .viol-type   { font-size:12px; color:#e8f0ff; font-weight:bold; margin-bottom:4px; }
+    .viol-detail { font-size:11px; color:#4a6080; margin-bottom:4px; }
+    .viol-time   { font-size:10px; color:#2a3050; }
+
+    .expand-btn { background:transparent; border:1px solid #1a2744; color:#4a6080; padding:5px 12px; cursor:pointer; font-family:inherit; font-size:10px; letter-spacing:1px; text-transform:uppercase; border-radius:3px; transition:all 0.2s; }
+    .expand-btn:hover, .expand-btn.active { border-color:#00d4ff; color:#00d4ff; background:rgba(0,212,255,0.06); }
+
+    /* Modal */
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:500; align-items:center; justify-content:center; }
+    .modal-bg.open { display:flex; }
+    .modal { background:#0d1220; border:1px solid #1a2744; border-radius:8px; padding:28px; width:640px; max-height:85vh; overflow-y:auto; }
+    .modal-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+    .modal-name { font-size:15px; font-weight:bold; color:#e8f0ff; }
+    .modal-meta { font-size:11px; color:#4a6080; margin-top:4px; }
+    .close-btn { cursor:pointer; color:#4a6080; font-size:22px; line-height:1; }
+
+    .summary-boxes { display:flex; gap:12px; margin-bottom:18px; }
+    .sum-box { flex:1; background:rgba(255,255,255,0.03); border:1px solid #1a2744; border-radius:6px; padding:14px; text-align:center; }
+    .sum-num { font-size:28px; font-weight:bold; }
+    .sum-lbl { font-size:10px; color:#4a6080; letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+
+    .timeline { }
+    .tl-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid #0d1628; align-items:flex-start; }
+    .tl-num { font-size:10px; color:#2a3050; min-width:22px; padding-top:3px; }
+    .tl-info { flex:1; }
+    .tl-type { font-size:12px; color:#e8f0ff; margin-bottom:2px; }
+    .tl-detail { font-size:11px; color:#4a6080; }
+    .tl-time { font-size:10px; color:#2a3050; white-space:nowrap; }
+
+    @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+  <span class="logo">ExamGuard</span>
+  <span style="font-size:11px;color:#4a6080;">/ Teacher Dashboard</span>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
+    <span class="live-dot"></span>
+    <span class="live-lbl">LIVE</span>
+    <button class="btn" onclick="loadData()">↻ Refresh</button>
+    <button class="btn btn-red" onclick="clearData()">Clear Data</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- Stats -->
+  <div class="stats" id="stats">
+    <div class="stat-card"><div class="stat-num" style="color:#00d4ff">0</div><div class="stat-lbl">Students</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#ff3860">0</div><div class="stat-lbl">High Risk</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#ffb800">0</div><div class="stat-lbl">Avg Credibility</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#00ff9d">0</div><div class="stat-lbl">Total Violations</div></div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title">Credibility Score per Student</div>
+    <canvas id="chart" height="85"></canvas>
+  </div>
+
+  <!-- Student Table -->
+  <div class="card">
+    <div class="card-title">Student Monitor — Click "View Violations" to see what each student did</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Exam</th>
+          <th>Credibility</th>
+          <th>Violations</th>
+          <th>High Risk</th>
+          <th>Risk Level</th>
+          <th>Violation Types</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="8" class="empty">Waiting for exam data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Full Report Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-name" id="modal-name">Student Report</div>
+        <div class="modal-meta" id="modal-meta"></div>
+      </div>
+      <span class="close-btn" onclick="closeModal()">✕</span>
+    </div>
+    <div class="summary-boxes" id="modal-summary"></div>
+    <div style="font-size:10px;color:#4a6080;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Full Violation Timeline</div>
+    <div class="timeline" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+  let chartInstance = null;
+  let openExpands = {};
+  let allDetails = [];
+
+  function scoreColor(s) {
+    if(s>=80) return "#00ff9d";
+    if(s>=50) return "#ffb800";
+    return "#ff3860";
+  }
+  function sevIcon(s) {
+    return s==="HIGH"?"🔴":s==="MEDIUM"?"🟡":"🔵";
+  }
+  function riskClass(r) {
+    return r==="HIGH RISK"?"HIGH":r==="MEDIUM RISK"?"MEDIUM":"LOW";
+  }
+
+  async function loadData() {
+    try {
+      const res  = await fetch("/api/students");
+      const data = await res.json();
+
+      // Stats
+      const total    = data.length;
+      const high     = data.filter(s=>s.riskLevel==="HIGH RISK").length;
+      const avg      = total?Math.round(data.reduce((a,s)=>a+s.credibilityScore,0)/total):0;
+      const allViols = data.reduce((a,s)=>a+s.totalViolations,0);
+
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card"><div class="stat-num" style="color:#00d4ff">${total}</div><div class="stat-lbl">Students</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:#ff3860">${high}</div><div class="stat-lbl">High Risk</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:#ffb800">${avg}</div><div class="stat-lbl">Avg Credibility</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:#00ff9d">${allViols}</div><div class="stat-lbl">Total Violations</div></div>
+      `;
+
+      // Chart
+      const ctx = document.getElementById("chart").getContext("2d");
+      if(chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type:"bar",
+        data:{
+          labels: data.map(s=>s.name),
+          datasets:[{ label:"Credibility Score", data:data.map(s=>s.credibilityScore),
+            backgroundColor:data.map(s=>scoreColor(s.credibilityScore)+"44"),
+            borderColor:data.map(s=>scoreColor(s.credibilityScore)),
+            borderWidth:1, borderRadius:4 }]
+        },
+        options:{
+          plugins:{legend:{labels:{color:"#4a6080",font:{family:"Courier New"}}}},
+          scales:{
+            x:{ticks:{color:"#4a6080"},grid:{color:"#0d1628"}},
+            y:{min:0,max:100,ticks:{color:"#4a6080"},grid:{color:"#0d1628"}}
+          }
+        }
+      });
+
+      if(data.length===0){
+        document.getElementById("tbody").innerHTML=`<tr><td colspan="8" class="empty">No students yet. Waiting for exam data...</td></tr>`;
+        return;
+      }
+
+      // Fetch violations for each student
+      allDetails = await Promise.all(data.map(s=>
+        fetch(`/api/report/${encodeURIComponent(s.name)}`).then(r=>r.json())
+      ));
+
+      // Build table rows
+      let html = "";
+      data.forEach((s,i) => {
+        const viols  = allDetails[i]?.violations || [];
+        const color  = scoreColor(s.credibilityScore);
+        const rc     = riskClass(s.riskLevel);
+        const isOpen = openExpands[s.name];
+
+        // Count types
+        const typeCounts = {};
+        viols.forEach(v=>{ typeCounts[v.type]=(typeCounts[v.type]||0)+1; });
+        const typeTags = Object.entries(typeCounts)
+          .map(([t,c])=>`<span class="tag ${viols.find(v=>v.type===t)?.severity||"LOW"}">${t.replace(/_/g," ")} ×${c}</span>`)
+          .join("") || `<span style="color:#4a6080;font-size:11px">None</span>`;
+
+        // Violation cards for expanded panel
+        const violCards = viols.length===0
+          ? `<div style="color:#00ff9d;font-size:13px">✓ No violations — clean session</div>`
+          : `<div class="viol-grid">${viols.map(v=>`
+              <div class="viol-card ${v.severity}">
+                <div style="margin-bottom:6px"><span class="tag ${v.severity}">${v.severity}</span></div>
+                <div class="viol-type">${sevIcon(v.severity)} ${v.type.replace(/_/g," ")}</div>
+                <div class="viol-detail">${v.detail}</div>
+                <div class="viol-time">🕐 ${new Date(v.timestamp).toLocaleTimeString()}</div>
+              </div>`).join("")}
+            </div>`;
+
+        html += `
+          <tr>
+            <td style="color:#e8f0ff;font-weight:bold">${s.name}</td>
+            <td style="color:#4a6080;font-size:11px">${s.examName}</td>
+            <td>
+              <div style="display:flex;align-items:center">
+                <div class="bar-wrap"><div class="bar-fill" style="width:${s.credibilityScore}%;background:${color}"></div></div>
+                <span style="color:${color};font-weight:bold">${s.credibilityScore}</span>
+              </div>
+            </td>
+            <td style="color:${s.totalViolations>5?"#ff3860":"#c8d6ef"}">${s.totalViolations}</td>
+            <td style="color:${s.highRisk>0?"#ff3860":"#4a6080"}">${s.highRisk}</td>
+            <td><span class="tag ${rc}">${s.riskLevel}</span></td>
+            <td style="max-width:200px">${typeTags}</td>
+            <td style="white-space:nowrap">
+              <button class="expand-btn ${isOpen?"active":""}" id="ebtn-${i}" onclick="toggleExpand('${s.name}',${i})">
+                ${isOpen?"▲ Hide":"▼ View Violations"}
+              </button>
+              &nbsp;
+              <button class="btn" onclick="showModal(${i})">Full Report</button>
+            </td>
+          </tr>
+          <tr class="expand-row ${isOpen?"open":""}" id="exp-${i}">
+            <td colspan="8">
+              <div class="expand-panel">
+                <div class="expand-title">What ${s.name} did — ${viols.length} violation(s)</div>
+                ${violCards}
+              </div>
+            </td>
+          </tr>`;
+      });
+
+      document.getElementById("tbody").innerHTML = html;
+
+    } catch(e) {
+      document.getElementById("tbody").innerHTML=`<tr><td colspan="8" class="empty" style="color:#ff3860">⚠ Cannot connect to server. Is app.py running?</td></tr>`;
+    }
+  }
+
+  function toggleExpand(name, idx) {
+    const row = document.getElementById(`exp-${idx}`);
+    const btn = document.getElementById(`ebtn-${idx}`);
+    const isOpen = row.classList.contains("open");
+    row.classList.toggle("open", !isOpen);
+    openExpands[name] = !isOpen;
+    btn.textContent = !isOpen ? "▲ Hide" : "▼ View Violations";
+    btn.classList.toggle("active", !isOpen);
+  }
+
+  function showModal(idx) {
+    const data = allDetails[idx];
+    if(!data) return;
+    const viols = data.violations || [];
+    document.getElementById("modal-name").textContent = `${data.studentName} — Full Report`;
+    document.getElementById("modal-meta").textContent = `Score: ${data.credibilityScore}/100 · ${data.riskLevel} · ${viols.length} violations`;
+    document.getElementById("modal-summary").innerHTML = `
+      <div class="sum-box"><div class="sum-num" style="color:#ff3860">${data.highRisk||0}</div><div class="sum-lbl">High</div></div>
+      <div class="sum-box"><div class="sum-num" style="color:#ffb800">${data.mediumRisk||0}</div><div class="sum-lbl">Medium</div></div>
+      <div class="sum-box"><div class="sum-num" style="color:#00d4ff">${data.lowRisk||0}</div><div class="sum-lbl">Low</div></div>
+      <div class="sum-box"><div class="sum-num" style="color:${scoreColor(data.credibilityScore)}">${data.credibilityScore}</div><div class="sum-lbl">Score</div></div>
+    `;
+    document.getElementById("modal-body").innerHTML = viols.length===0
+      ? `<div style="color:#00ff9d;padding:16px 0">✓ No violations — clean session.</div>`
+      : viols.map((v,i)=>`
+          <div class="tl-item">
+            <div class="tl-num">#${i+1}</div>
+            <span class="tag ${v.severity}">${v.severity}</span>
+            <div class="tl-info">
+              <div class="tl-type">${sevIcon(v.severity)} ${v.type.replace(/_/g," ")}</div>
+              <div class="tl-detail">${v.detail}</div>
+            </div>
+            <div class="tl-time">${new Date(v.timestamp).toLocaleTimeString()}</div>
+          </div>`).join("");
+    document.getElementById("modal").classList.add("open");
+  }
+
+  function closeModal() { document.getElementById("modal").classList.remove("open"); }
+
+  async function clearData() {
+    if(!confirm("Clear all student data?")) return;
+    await fetch("/api/clear",{method:"POST"});
+    openExpands={};
+    loadData();
+  }
+
+  loadData();
+  setInterval(loadData, 5000);
+</script>
+</body>
+</html>

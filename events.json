@@ -1,0 +1,178 @@
+[
+  {
+    "studentName": "Arjun Sharma",
+    "examName": "CS101 Midterm",
+    "type": "TAB_SWITCH",
+    "severity": "HIGH",
+    "detail": "Student switched to another tab",
+    "timestamp": "2025-03-13T10:05:23Z"
+  },
+  {
+    "studentName": "Arjun Sharma",
+    "examName": "CS101 Midterm",
+    "type": "TEXT_COPY",
+    "severity": "MEDIUM",
+    "detail": "Text was copied from the page",
+    "timestamp": "2025-03-13T10:07:45Z"
+  },
+  {
+    "studentName": "Priya Patel",
+    "examName": "CS101 Midterm",
+    "type": "RIGHT_CLICK",
+    "severity": "LOW",
+    "detail": "Right-click context menu opened",
+    "timestamp": "2025-03-13T10:10:12Z"
+  },
+  {
+    "studentName": "Rahul Verma",
+    "examName": "CS101 Midterm",
+    "type": "DEVTOOLS_F12",
+    "severity": "HIGH",
+    "detail": "DevTools shortcut pressed",
+    "timestamp": "2025-03-13T10:12:00Z"
+  },
+  {
+    "studentName": "Rahul Verma",
+    "examName": "CS101 Midterm",
+    "type": "TEXT_PASTE",
+    "severity": "HIGH",
+    "detail": "Text was pasted into the page",
+    "timestamp": "2025-03-13T10:13:30Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "TAB_AWAY_DURATION",
+    "severity": "HIGH",
+    "detail": "Student was away for 1.05s",
+    "timestamp": "2026-03-13T21:30:42.394Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "TAB_AWAY_DURATION",
+    "severity": "HIGH",
+    "detail": "Student was away for 0.05s",
+    "timestamp": "2026-03-13T21:30:42.503Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "TAB_SWITCH",
+    "severity": "LOW",
+    "detail": "Student switched away from exam tab",
+    "timestamp": "2026-03-13T21:30:42.455Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "TAB_SWITCH",
+    "severity": "LOW",
+    "detail": "Student switched away from exam tab",
+    "timestamp": "2026-03-13T21:30:41.344Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "KEYBOARD_SHORTCUT",
+    "severity": "HIGH",
+    "detail": "Blocked key combo: Ctrl+C",
+    "timestamp": "2026-03-13T21:31:14.782Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "IDLE",
+    "severity": "MEDIUM",
+    "detail": "No activity for 60s (threshold: 60s)",
+    "timestamp": "2026-03-13T21:32:39.770Z"
+  },
+  {
+    "studentName": "chandu",
+    "examName": "Online Exam",
+    "type": "IDLE",
+    "severity": "MEDIUM",
+    "detail": "No activity for 60s (threshold: 60s)",
+    "timestamp": "2026-03-13T21:36:17.723Z"
+  },
+  {
+    "studentName": "bhagya",
+    "examName": "Online Exam",
+    "type": "KEYBOARD_SHORTCUT",
+    "severity": "HIGH",
+    "detail": "Blocked key combo: Ctrl+C",
+    "timestamp": "2026-03-13T21:38:38.626Z"
+  },
+  {
+    "studentName": "bhagya",
+    "examName": "Online Exam",
+    "type": "TAB_SWITCH",
+    "severity": "LOW",
+    "detail": "Student switched away from exam tab",
+    "timestamp": "2026-03-13T21:38:51.076Z"
+  },
+  {
+    "studentName": "bhagya",
+    "examName": "Online Exam",
+    "type": "TAB_AWAY_DURATION",
+    "severity": "HIGH",
+    "detail": "Student was away for 3.78s",
+    "timestamp": "2026-03-13T21:38:54.855Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "KEYBOARD_SHORTCUT",
+    "severity": "HIGH",
+    "detail": "Blocked key combo: Ctrl+C",
+    "timestamp": "2026-03-13T22:06:20.916Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "KEYBOARD_SHORTCUT",
+    "severity": "HIGH",
+    "detail": "Blocked key combo: Ctrl+V",
+    "timestamp": "2026-03-13T22:06:28.307Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "WINDOW_TOO_SMALL",
+    "severity": "MEDIUM",
+    "detail": "Window reduced to 52% W \u00d7 87% H of screen",
+    "timestamp": "2026-03-13T22:09:07.011Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "WINDOW_TOO_SMALL",
+    "severity": "MEDIUM",
+    "detail": "Window reduced to 33% W \u00d7 87% H of screen",
+    "timestamp": "2026-03-13T22:09:11.400Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "IDLE",
+    "severity": "MEDIUM",
+    "detail": "No activity for 60s (threshold: 60s)",
+    "timestamp": "2026-03-13T22:10:13.023Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "IDLE",
+    "severity": "MEDIUM",
+    "detail": "No activity for 60s (threshold: 60s)",
+    "timestamp": "2026-03-13T22:11:31.310Z"
+  },
+  {
+    "studentName": "appu",
+    "examName": "Online Exam",
+    "type": "TAB_SWITCH",
+    "severity": "LOW",
+    "detail": "Student switched away from exam tab",
+    "timestamp": "2026-03-13T22:15:00.725Z"
+  }
+]

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Online Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1117; --card: #181c27; --border: #2a2f3e;
+    --accent: #4f9eff; --accent-soft: rgba(79,158,255,0.12);
+    --text: #e8eaf0; --muted: #6b7280;
+    --correct: #22c55e; --wrong: #ef4444;
+  }
+  body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 48px 20px; }
+  .wrapper { width: 100%; max-width: 620px; }
+  .header { margin-bottom: 32px; }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: 30px; color: var(--text); margin-bottom: 6px; }
+  .header p { color: var(--muted); font-size: 14px; }
+  .progress-bar-wrap { background: var(--border); border-radius: 99px; height: 6px; margin-bottom: 8px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 36px; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .q-number { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .q-text { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); line-height: 1.5; margin-bottom: 28px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option input[type="radio"] { display: none; }
+  .option label { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 15px; color: #c9cdd8; transition: border-color 0.15s, background 0.15s, color 0.15s; }
+  .option label:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  .option input[type="radio"]:checked + label { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+  .dot { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .option input[type="radio"]:checked + label .dot { border-color: var(--accent); background: var(--accent); }
+  .dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: white; opacity: 0; transition: opacity 0.15s; }
+  .option input[type="radio"]:checked + label .dot::after { opacity: 1; }
+  .option label.correct-ans { border-color: var(--correct) !important; background: rgba(34,197,94,0.1) !important; color: #86efac !important; }
+  .option label.wrong-ans   { border-color: var(--wrong) !important; background: rgba(239,68,68,0.1) !important; color: #fca5a5 !important; }
+  #feedback { margin-top: 18px; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; display: none; }
+  #feedback.correct { background: rgba(34,197,94,0.12); color: #86efac; display: block; }
+  #feedback.wrong   { background: rgba(239,68,68,0.12); color: #fca5a5; display: block; }
+  #feedback.empty   { background: rgba(79,158,255,0.1); color: #93c5fd; display: block; }
+  .btn-row { display: flex; gap: 12px; margin-top: 28px; }
+  button { flex: 1; padding: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
+  button:active { transform: scale(0.98); }
+  #submitBtn { background: var(--accent); color: #fff; }
+  #submitBtn:hover { opacity: 0.88; }
+  #nextBtn { background: var(--border); color: var(--text); display: none; }
+  #nextBtn:hover { background: #323848; }
+  #resultsSection { display: none; animation: fadeUp 0.4s ease; }
+  .results-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 48px 36px; text-align: center; }
+  .score-ring { width: 120px; height: 120px; border-radius: 50%; border: 6px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 28px; }
+  .score-ring .big { font-size: 36px; font-weight: 700; color: var(--text); }
+  .score-ring .sub { font-size: 12px; color: var(--muted); }
+  #resultTitle { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--text); margin-bottom: 10px; }
+  #resultMsg { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+  .summary-dots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 32px; }
+  .s-dot { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .s-dot.c { background: rgba(34,197,94,0.2); color: #86efac; }
+  .s-dot.w { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  #restartBtn { background: var(--accent); color: white; padding: 14px 48px; border-radius: 10px; flex: none; width: auto; display: inline-block; }
+  #restartBtn:hover { opacity: 0.88; }
+
+  /* Violation alert banner */
+  #violationAlert { display:none; position:fixed; top:16px; left:50%; transform:translateX(-50%); background:#ef4444; color:white; padding:10px 24px; border-radius:8px; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; z-index:9999; box-shadow:0 0 24px rgba(239,68,68,0.6); }
+</style>
+</head>
+<body>
+
+<!-- Violation Warning Banner -->
+<div id="violationAlert">⚠ VIOLATION DETECTED</div>
+
+<div class="wrapper">
+  <div id="quizSection">
+    <div class="header">
+      <h1>Online Exam</h1>
+      <p id="studentLabel">Answer all 10 questions to complete the test.</p>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label">
+      <span id="progressText">Question 1 of 10</span>
+      <span id="scoreText">Score: 0</span>
+    </div>
+    <div class="card">
+      <div class="q-number" id="qNumber">Question 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div id="feedback"></div>
+      <div class="btn-row">
+        <button id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+        <button id="nextBtn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultsSection">
+    <div class="header">
+      <h1>Online Exam</h1>
+      <p>Your results are ready.</p>
+    </div>
+    <div class="results-card">
+      <div class="score-ring">
+        <span class="big" id="finalScore">0</span>
+        <span class="sub">/ 10</span>
+      </div>
+      <h2 id="resultTitle"></h2>
+      <p id="resultMsg"></p>
+      <div class="summary-dots" id="summaryDots"></div>
+      <button id="restartBtn" onclick="restart()">Retake Exam</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MIDDLEWARE ── -->
+<script src="middle_ware.js"></script>
+
+<script>
+// ── BACKEND IP — Change this to Member 3's IP ──
+const BACKEND = "http://10.236.147.77:5000";
+
+// ── Get student name ──
+const studentName = prompt("Enter your full name:") || "Student";
+document.getElementById("studentLabel").textContent =
+  `Welcome ${studentName} — Answer all 10 questions.`;
+
+// ── Show violation banner ──
+function showAlert(msg) {
+  const el = document.getElementById("violationAlert");
+  el.textContent = "⚠ VIOLATION: " + msg;
+  el.style.display = "block";
+  setTimeout(() => el.style.display = "none", 3000);
+}
+
+// ── Send violation to backend ──
+function sendViolation(violation) {
+  const severity = getSeverity(violation.code);
+  showAlert(violation.code.replace(/_/g, " "));
+  fetch(BACKEND + "/api/log-event", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      studentName: studentName,
+      examName:    "Online Exam",
+      type:        violation.code,
+      severity:    severity,
+      detail:      violation.message,
+      timestamp:   violation.timestamp
+    })
+  }).then(() => {
+    console.log("✅ Sent:", violation.code);
+  }).catch(err => {
+    console.log("❌ Backend error:", err);
+  });
+}
+
+// ── Severity levels ──
+function getSeverity(code) {
+  const high   = ["TAB_LEFT","TAB_AWAY_DURATION","KEYBOARD_SHORTCUT",
+                  "DEVTOOLS","PAGE_EXIT","PASTE_ATTEMPT"];
+  const medium = ["WINDOW_TOO_SMALL","COPY_ATTEMPT","IDLE"];
+  if (high.includes(code))   return "HIGH";
+  if (medium.includes(code)) return "MEDIUM";
+  return "LOW";
+}
+
+// ── Start proctoring ──
+const proctor = new ExamProctor({
+  userId:      studentName,
+  sessionId:   "exam_" + Date.now(),
+  endpoint:    null,
+  debug:       true,
+  onViolation: sendViolation
+});
+proctor.start();
+
+// ══════════════════════════════════════════
+// EXAM LOGIC
+// ══════════════════════════════════════════
+function escapeHTML(str) {
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+const questions = [
+  { q: "Which language runs inside a web browser?",
+    options: ["Python","Java","JavaScript","C++"], answer: "JavaScript" },
+  { q: "What does HTML stand for?",
+    options: ["HyperText Markup Language","HighText Machine Language","Hyperlink Text Markup Language","HyperText Modern Language"], answer: "HyperText Markup Language" },
+  { q: "Which HTML tag is used to create a hyperlink?",
+    options: ["<link>","<href>","<a>","<url>"], answer: "<a>" },
+  { q: "Which CSS property changes the text color?",
+    options: ["font-color","text-color","color","foreground"], answer: "color" },
+  { q: "What symbol is used for ID selectors in CSS?",
+    options: [".","#","*","@"], answer: "#" },
+  { q: "Which keyword(s) declare a variable in modern JavaScript?",
+    options: ["var only","let only","const only","Both let and const"], answer: "Both let and const" },
+  { q: "What does DOM stand for?",
+    options: ["Document Object Model","Data Output Model","Design Object Module","Document Orientation Model"], answer: "Document Object Model" },
+  { q: "Which method adds an element to the end of a JS array?",
+    options: ["push()","pop()","shift()","append()"], answer: "push()" },
+  { q: "What is the correct file extension for JavaScript?",
+    options: [".java",".jscript",".js",".script"], answer: ".js" },
+  { q: "Which HTML element defines an unordered list?",
+    options: ["<ol>","<ul>","<li>","<list>"], answer: "<ul>" }
+];
+
+let current = 0, score = 0, answered = false, results = [];
+
+function load() {
+  const q = questions[current];
+  document.getElementById("qNumber").textContent = `Question ${current + 1}`;
+  document.getElementById("qText").textContent = q.q;
+  document.getElementById("progressBar").style.width = `${(current / 10) * 100}%`;
+  document.getElementById("progressText").textContent = `Question ${current + 1} of 10`;
+  document.getElementById("scoreText").textContent = `Score: ${score}`;
+  let html = "";
+  q.options.forEach((opt, i) => {
+    html += `<div class="option">
+      <input type="radio" name="opt" value="${escapeHTML(opt)}" id="o${i}">
+      <label for="o${i}"><span class="dot"></span>${escapeHTML(opt)}</label>
+    </div>`;
+  });
+  document.getElementById("options").innerHTML = html;
+  const fb = document.getElementById("feedback");
+  fb.className = ""; fb.textContent = "";
+  document.getElementById("submitBtn").style.display = "block";
+  document.getElementById("nextBtn").style.display = "none";
+  answered = false;
+}
+
+function submitAnswer() {
+  if (answered) return;
+  const sel = [...document.getElementsByName("opt")].find(o => o.checked)?.value;
+  const fb = document.getElementById("feedback");
+  if (!sel) { fb.className = "empty"; fb.textContent = "⚠ Please select an answer."; return; }
+  answered = true;
+  const correct = questions[current].answer;
+  const isRight = sel === correct;
+  if (isRight) score++;
+  results.push(isRight);
+  document.querySelectorAll(".option label").forEach(label => {
+    const input = label.previousElementSibling;
+    if (input.value === correct) label.classList.add("correct-ans");
+    else if (input.checked && !isRight) label.classList.add("wrong-ans");
+    input.disabled = true;
+  });
+  fb.className = isRight ? "correct" : "wrong";
+  fb.textContent = isRight ? "✓ Correct!" : `✗ Wrong! The answer is: ${correct}`;
+  document.getElementById("submitBtn").style.display = "none";
+  document.getElementById("nextBtn").style.display = "block";
+  document.getElementById("nextBtn").textContent = current < 9 ? "Next →" : "See Results";
+}
+
+function nextQuestion() {
+  current++;
+  if (current < 10) { load(); } else { showResults(); }
+}
+
+function showResults() {
+  proctor.stop();
+  document.getElementById("quizSection").style.display = "none";
+  document.getElementById("resultsSection").style.display = "block";
+  document.getElementById("finalScore").textContent = score;
+  const pct = score / 10;
+  let title, msg;
+  if (pct === 1)       { title = "Perfect Score! 🎉"; msg = "Outstanding! You answered every question correctly."; }
+  else if (pct >= 0.8) { title = "Excellent Work!";   msg = "You did great — just a couple of slips."; }
+  else if (pct >= 0.6) { title = "Good Effort!";      msg = "Solid performance. Review the ones you missed."; }
+  else if (pct >= 0.4) { title = "Keep Practicing";   msg = "You're getting there. Review the material and try again."; }
+  else                 { title = "Needs Improvement";  msg = "Don't give up! Study the topics and retake the exam."; }
+  document.getElementById("resultTitle").textContent = title;
+  document.getElementById("resultMsg").textContent = msg;
+  document.getElementById("summaryDots").innerHTML = results.map((r, i) =>
+    `<div class="s-dot ${r ? 'c' : 'w'}" title="Q${i+1}: ${r ? 'Correct':'Wrong'}">${i+1}</div>`
+  ).join("");
+}
+
+function restart() {
+  current = 0; score = 0; answered = false; results = [];
+  document.getElementById("quizSection").style.display = "block";
+  document.getElementById("resultsSection").style.display = "none";
+  proctor.start();
+  load();
+}
+
+load();
+</script>
+</body>
+</html>
